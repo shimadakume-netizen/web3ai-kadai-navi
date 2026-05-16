@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WEB3課題ナビ</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0d0d1a;
+      --surface: #16162a;
+      --border: #252545;
+      --primary: #6366f1;
+      --primary-dim: rgba(99,102,241,0.15);
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --success: #10b981;
+      --warn: #f59e0b;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Hiragino Sans', 'Meiryo', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { font-size: 1.25rem; font-weight: 800; background: linear-gradient(135deg,#fff,#a5b4fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .logo-sub { color: var(--muted); font-size: 0.8rem; }
+
+    /* PROGRESS BAR */
+    .progress-wrap { background: var(--border); height: 3px; }
+    .progress-bar { height: 3px; background: linear-gradient(90deg,#6366f1,#8b5cf6); transition: width 0.4s; width: 0%; }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 3.5rem 1.5rem 2.5rem;
+      background: radial-gradient(ellipse at top, rgba(99,102,241,0.12) 0%, transparent 60%);
+    }
+    .hero h1 { font-size: clamp(1.6rem,4vw,2.5rem); font-weight: 800; margin-bottom: 0.75rem; }
+    .hero p { color: var(--muted); font-size: 0.95rem; line-height: 1.8; max-width: 480px; margin: 0 auto 1.5rem; }
+    .stat-row { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-num { font-size: 1.5rem; font-weight: 800; color: #a5b4fc; }
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+    /* TABS */
+    .tabs { display: flex; gap: 0.5rem; padding: 1.5rem 1.5rem 0; max-width: 860px; margin: 0 auto; flex-wrap: wrap; }
+    .tab {
+      padding: 0.5rem 1.25rem;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .tab:hover { border-color: var(--primary); color: #a5b4fc; }
+    .tab.active { background: var(--primary-dim); border-color: var(--primary); color: #a5b4fc; font-weight: 700; }
+
+    /* MAIN */
+    main { max-width: 860px; margin: 0 auto; padding: 1.5rem; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ASSIGNMENT CARD */
+    .assignment-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .assignment-meta { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+    .round-badge { background: var(--primary-dim); color: #a5b4fc; border: 1px solid var(--primary); padding: 0.25rem 0.75rem; border-radius: 100px; font-size: 0.78rem; font-weight: 700; }
+    .reward-badge { background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); padding: 0.25rem 0.75rem; border-radius: 100px; font-size: 0.78rem; }
+    .assignment-header h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .assignment-header p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+
+    /* STEPS */
+    .steps-label { color: var(--muted); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 0.75rem;
+      transition: border-color 0.2s;
+    }
+    .step.done { border-color: var(--success); background: rgba(16,185,129,0.05); }
+    .step-top { display: flex; align-items: flex-start; gap: 1rem; }
+    .step-num {
+      min-width: 2rem; height: 2rem;
+      background: var(--primary-dim);
+      border: 1px solid var(--primary);
+      color: #a5b4fc;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 800;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .step.done .step-num { background: rgba(16,185,129,0.15); border-color: var(--success); color: var(--success); }
+    .step-body { flex: 1; }
+    .step-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.4rem; }
+    .step-desc { color: var(--muted); font-size: 0.88rem; line-height: 1.7; }
+    .step-check {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .step-check input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--success); cursor: pointer; }
+    .step-check label { font-size: 0.85rem; color: var(--muted); cursor: pointer; }
+
+    /* TIPS */
+    .tip-box {
+      background: rgba(251,191,36,0.07);
+      border: 1px solid rgba(251,191,36,0.25);
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      margin-top: 0.75rem;
+    }
+    .tip-box .tip-label { color: #fbbf24; font-size: 0.78rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .tip-box p { color: #cbd5e1; font-size: 0.88rem; line-height: 1.7; }
+
+    /* OVERALL PROGRESS */
+    .overall-progress {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+    .overall-progress h3 { font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem; }
+    .circle-wrap { display: flex; justify-content: center; align-items: center; gap: 2rem; flex-wrap: wrap; }
+    .circle-item { text-align: center; }
+    .circle-big { font-size: 2rem; font-weight: 800; color: #a5b4fc; }
+    .circle-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
+    .total-bar { background: var(--border); border-radius: 100px; height: 8px; margin-top: 1rem; overflow: hidden; }
+    .total-fill { height: 8px; background: linear-gradient(90deg,#6366f1,#10b981); border-radius: 100px; transition: width 0.4s; }
+
+    /* SUBMIT SECTION */
+    .submit-section {
+      background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(139,92,246,0.1));
+      border: 1px solid rgba(99,102,241,0.3);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+    .submit-section h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .submit-section p { color: var(--muted); font-size: 0.88rem; line-height: 1.7; }
+
+    /* FOOTER */
+    footer { text-align: center; padding: 3rem 1.5rem; color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--border); margin-top: 3rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">WEB3課題ナビ</div>
+    <div class="logo-sub">受講生のための課題ステップガイド</div>
+  </div>
+</header>
+<div class="progress-wrap"><div class="progress-bar" id="topBar"></div></div>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>課題、<br>一緒に片付けよう。</h1>
+  <p>「何をすればいいかわからない」を解決する<br>WEB3 AI 概論 受講生向けの課題ナビゲーター</p>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-num" id="totalDone">0</div><div class="stat-label">完了ステップ</div></div>
+    <div class="stat"><div class="stat-num" id="totalSteps">0</div><div class="stat-label">全ステップ</div></div>
+    <div class="stat"><div class="stat-num" id="totalPct">0%</div><div class="stat-label">進捗率</div></div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab(0)">📋 全体まとめ</button>
+  <button class="tab" onclick="switchTab(1)">第1回</button>
+  <button class="tab" onclick="switchTab(2)">第2回</button>
+  <button class="tab" onclick="switchTab(3)">第3回</button>
+</div>
+
+<main>
+
+  <!-- PANEL 0: OVERVIEW -->
+  <div class="panel active" id="panel-0">
+    <div class="overall-progress">
+      <h3>全課題の進捗</h3>
+      <div class="circle-wrap">
+        <div class="circle-item"><div class="circle-big" id="r1pct">0%</div><div class="circle-label">第1回</div></div>
+        <div class="circle-item"><div class="circle-big" id="r2pct">0%</div><div class="circle-label">第2回</div></div>
+        <div class="circle-item"><div class="circle-big" id="r3pct">0%</div><div class="circle-label">第3回</div></div>
+      </div>
+      <div class="total-bar"><div class="total-fill" id="totalFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="steps-label">課題一覧</div>
+
+    <div class="step">
+      <div class="step-top">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">第1回 — 自己紹介ページを作ろう</div>
+          <div class="step-desc">Antigravity + GitHub + Vercel の初期セットアップ。HTMLで自己紹介ページを作成してデプロイ。</div>
+        </div>
+      </div>
+      <button class="tab" style="margin-top:0.75rem;font-size:0.8rem;" onclick="switchTab(1)">ステップを見る →</button>
+    </div>
+
+    <div class="step">
+      <div class="step-top">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">第2回 — 産官学プロダクトを作ろう</div>
+          <div class="step-desc">産・官・学から1テーマ選んでプロダクト/サイトを作り、Vercelにデプロイして提出。</div>
+        </div>
+      </div>
+      <button class="tab" style="margin-top:0.75rem;font-size:0.8rem;" onclick="switchTab(2)">ステップを見る →</button>
+    </div>
+
+    <div class="step">
+      <div class="step-top">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">第3回 — バグリスト + VPC を GitHub で提出</div>
+          <div class="step-desc">バグリスト20個 + バリュープロポジションキャンバスを作成してGitHubリポジトリに提出。</div>
+        </div>
+      </div>
+      <button class="tab" style="margin-top:0.75rem;font-size:0.8rem;" onclick="switchTab(3)">ステップを見る →</button>
+    </div>
+  </div>
+
+  <!-- PANEL 1: 第1回 -->
+  <div class="panel" id="panel-1">
+    <div class="assignment-header">
+      <div class="assignment-meta">
+        <span class="round-badge">第1回</span>
+        <span class="reward-badge">💰 10,000 JOIN + 10,000 ICHIGO</span>
+      </div>
+      <h2>自己紹介ページを作ろう</h2>
+      <p>Antigravity・GitHub・Vercel を初めて使うための課題。HTMLで自己紹介ページを作り、Vercelで公開する。</p>
+    </div>
+
+    <div class="steps-label">ステップ（チェックを入れながら進めよう）</div>
+
+    <div class="step" id="s1-1">
+      <div class="step-top">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">GitHubアカウントを作る</div>
+          <div class="step-desc">github.com にアクセスして「Sign up」からアカウントを作成。すでにある人はログインするだけでOK。</div>
+        </div>
+      </div>
+      <div class="tip-box"><div class="tip-label">⚠️ つまづきポイント</div><p>メール認証が必要。迷惑メールフォルダも確認しよう。</p></div>
+      <div class="step-check"><input type="checkbox" id="c1-1" onchange="tick('s1-1','c1-1',1)"><label for="c1-1">完了した</label></div>
+    </div>
+
+    <div class="step" id="s1-2">
+      <div class="step-top">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Antigravity（Claude）を開く</div>
+          <div class="step-desc">Claude Code（Antigravity）を任意のフォルダで起動する。「自己紹介ページを作って」と話しかけるだけでOK。</div>
+        </div>
+      </div>
+      <div class="step-check"><input type="checkbox" id="c1-2" onchange="tick('s1-2','c1-2',1)"><label for="c1-2">完了した</label></div>
+    </div>
+
+    <div class="step" id="s1-3">
+      <div class="step-top">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">HTMLで自己紹介ページを作ってもらう</div>
+          <div class="step-desc">名前・趣味・一言などを伝えると、AntigravityがHTMLファイルを生成してくれる。内容を確認してOKなら次へ。</div>
+        </div>
+      </div>
+      <div class="tip-box"><div class="tip-label">💡 コツ</div><p>「シンプルでいい」「かっこよくして」など好みを伝えるとデザインを変えてくれる。</p></div>
+      <div class="step-check"><input type="checkbox" id="c1-3" onchange="tick('s1-3','c1-3',1)"><label for="c1-3">完了した</label></div>
+    </div>
+
+    <div class="step" id="s1-4">
+      <div class="step-top">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">GitHubに push する</div>
+          <div class="step-desc">AntigravityにGitHubへのプッシュをお願いする。「GitHubにあげて」と言えば全部やってくれる。</div>
+        </div>
+      </div>
+      <div class="tip-box"><div class="tip-label">⚠️ つまづきポイント</div><p>初回は「gh auth login」でGitHub認証が必要。案内に従ってブラウザで認証しよう。</p></div>
+      <div class="step-check"><input type="checkbox" id="c1-4" onchange="tick('s1-4','c1-4',1)"><label for="c1-4">完了した</label></div>
+    </div>
+
+    <div class="step" id="s1-5">
+      <div class="step-top">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <div class="step-title">Vercelにデプロイして URL を取得</div>
+          <div class="step-desc">「Vercelにデプロイして」とAntigravityに伝える。初回は「vercel login」でVercel認証が必要。完了するとURLが発行される。</div>
+        </div>
+      </div>
+      <div class="tip-box"><div class="tip-label">⚠️ つまづきポイント</div><p>Vercelアカウントを持っていない場合はvercel.comでGitHubアカウントを使ってサインアップ。</p></div>
+      <div class="step-check"><input type="checkbox" id="c1-5" onchange="tick('s1-5','c1-5',1)"><label for="c1-5">完了した</label></div>
+    </div>
+
+    <div class="step" id="s1-6">
+      <div class="step-top">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <div class="step-title">ポータルからURL提出</div>
+          <div class="step-desc">発行されたVercelのURLをコピーして、課題ポータルの提出欄に貼り付けて送信。</div>
+        </div>
+      </div>
+      <div class="step-check"><input type="checkbox" id="c1-6" onchange="tick('s1-6','c1-6',1)"><label for="c1-6">完了した</label></div>
+    </div>
+
+    <div class="submit-section">
+      <h3>🎉 提出物</h3>
+      <p>VercelのデプロイURL（例：https://xxx.vercel.app）<br>一言紹介 / こだわりポイント（50文字程度）</p>
+    </div>
+  </div>
+
+  <!-- PANEL 2: 第2回 -->
+  <div class="panel" id="panel-2">
+    <div class="assignment-header">
+      <div class="assignment-meta">
+        <span class="round-badge">第2回</span>
+        <span class="reward-badge">💰 10,000 JOIN + 10,000 ICHIGO</span>
+      </div>
+      <h2>産官学プロダクトを作ろう</h2>
+      <p>産・官・学から1テーマを選んでプロダクト/サイトを作成。Vercelにデプロイして提出する。</p>
+    </div>
+
+    <div class="steps-label">ステップ</div>
+
+    <div class="step" id="s2-1">
+      <div class="step-top">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">テーマを1つ選ぶ</div>
+          <div class="step-desc">🏭 産（ゲーム・便利ツール）/ 🏛️ 官（学習サポート）/ 🎓 学（技術Tips）から1つ。一番ワクワクするものを選ぼう。</div>
+        </div>
+      </div>
+      <div class="tip-box"><div class="tip-label">💡 コツ</div><p>「全部お任せ」でAntigravityに提案してもらうのもアリ。自分の困り事をベースにするとアイデアが出やすい。</p></div>
+      <div class="step-check"><input type="checkbox" id="c2-1" onchange="tick('s2-1','c2-1',2)"><label for="c2-1">完了した</label></div>
+    </div>
+
+    <div class="step" id="s2-2">
+      <div class="step-top">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Antigravityでプロダクトを作る</div>
+          <div class="step-desc">「〇〇を作って」と話しかけるだけ。完璧でなくてOK、まず動くものを目指す。デザインや内容は後から直せる。</div>
+        </div>
+      </div>
+      <div class="tip-box"><div class="tip-label">⚠️ つまづきポイント</div><p>アイデアが決まらない時は「受講生が困りそうなことを解決するツールを提案して」と聞いてみよう。</p></div>
+      <div class="step-check"><input type="checkbox" id="c2-2" onchange="tick('s2-2','c2-2',2)"><label for="c2-2">完了した</label></div>
+    </div>
+
+    <div class="step" id="s2-3">
+      <div class="step-top">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">GitHubにpush</div>
+          <div class="step-desc">第1回と同じ手順。「GitHubにあげて」とAntigravityに伝える。新しいリポジトリが自動で作られる。</div>
+        </div>
+      </div>
+      <div class="step-check"><input type="checkbox" id="c2-3" onchange="tick('s2-3','c2-3',2)"><label for="c2-3">完了した</label></div>
+    </div>
+
+    <div class="step" id="s2-4">
+      <div class="step-top">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">Vercelにデプロイ</div>
+          <div class="step-desc">「Vercelにデプロイして」とAntigravityに伝える。URLが発行されたらコピーしておく。</div>
+        </div>
+      </div>
+      <div class="step-check"><input type="checkbox" id="c2-4" onchange="tick('s2-4','c2-4',2)"><label for="c2-4">完了した</label></div>
+    </div>
+
+    <div class="step" id="s2-5">
+      <div class="step-top">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <div class="step-title">ポータルから提出</div>
+          <div class="step-desc">VercelのURL + 一言紹介（50文字程度）を課題ポータルに入力して提出。</div>
+        </div>
+      </div>
+      <div class="step-check"><input type="checkbox" id="c2-5" onchange="tick('s2-5','c2-5',2)"><label for="c2-5">完了した</label></div>
+    </div>
+
+    <div class="submit-section">
+      <h3>🎉 提出物</h3>
+      <p>VercelのデプロイURL<br>一言紹介 / こだわりポイント（50文字程度）</p>
+    </div>
+  </div>
+
+  <!-- PANEL 3: 第3回 -->
+  <div class="panel" id="panel-3">
+    <div class="assignment-header">
+      <div class="assignment-meta">
+        <span class="round-badge">第3回</span>
+        <span class="reward-badge">💰 10,000 JOIN + 10,000 ICHIGO</span>
+      </div>
+      <h2>バグリスト + VPC を GitHub で提出</h2>
+      <p>自分や周りの人を顧客に置いたバリュープロポジションキャンバスを書いて、バグリスト + VPC を GitHubリポジトリにまとめて提出。</p>
+    </div>
+
+    <div class="steps-label">ステップ</div>
+
+    <div class="step" id="s3-1">
+      <div class="step-top">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">バグリスト 20個 を書く</div>
+          <div class="step-desc">「いつ・どこで・何が・どう困るか」を具体的に。紙でもメモ帳でもOK。自分の言葉で書くのがポイント。</div>
+        </div>
+      </div>
+      <div class="tip-box"><div class="tip-label">⚠️ ルール</div><p>AIに代わりに考えてもらわない（自分の文脈は自分しか知らない）。詰まったら「AI大学講師」に壁打ちしよう。</p></div>
+      <div class="step-check"><input type="checkbox" id="c3-1" onchange="tick('s3-1','c3-1',3)"><label for="c3-1">20個書けた</label></div>
+    </div>
+
+    <div class="step" id="s3-2">
+      <div class="step-top">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">VPC v1 を Googleスライドで描く</div>
+          <div class="step-desc">テンプレートをコピー → バグリストから1シーン選ぶ → Jobs / Pains / Gains を2〜3個ずつ → ★最重要1つに絞る → Pain Relievers / Gain Creators を設計 → スクショ保存。</div>
+        </div>
+      </div>
+      <div class="tip-box"><div class="tip-label">💡 コツ</div><p>★に集中して設計するのがMVPの出発点。全部埋めようとしなくてOK。</p></div>
+      <div class="step-check"><input type="checkbox" id="c3-2" onchange="tick('s3-2','c3-2',3)"><label for="c3-2">VPCとスクショ完了</label></div>
+    </div>
+
+    <div class="step" id="s3-3">
+      <div class="step-top">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Antigravity にプロンプトを貼り付けて実行</div>
+          <div class="step-desc">GitHubのREADMEにある「第3回固定プロンプト」をコピー → Discord IDとバグリストを埋める → VPCスクショも一緒に添付して送信。</div>
+        </div>
+      </div>
+      <div class="tip-box"><div class="tip-label">⚠️ つまづきポイント</div><p>初回pushで「gh auth login」や「git config user.email」を聞かれることがある。GitHubに登録したメールアドレスを入力しよう。</p></div>
+      <div class="step-check"><input type="checkbox" id="c3-3" onchange="tick('s3-3','c3-3',3)"><label for="c3-3">実行完了・GitHubリポ確認済み</label></div>
+    </div>
+
+    <div class="step" id="s3-4">
+      <div class="step-top">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">GitHub URL をポータルに提出</div>
+          <div class="step-desc">AntigravityがGitHub URLを表示してくれる。それをコピーして課題ポータルに貼り付けて提出。</div>
+        </div>
+      </div>
+      <div class="step-check"><input type="checkbox" id="c3-4" onchange="tick('s3-4','c3-4',3)"><label for="c3-4">提出完了</label></div>
+    </div>
+
+    <div class="submit-section">
+      <h3>🎉 提出物</h3>
+      <p>GitHubリポジトリURL（https://github.com/...）<br>デプロイURL（任意）</p>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  WEB3課題ナビ — WEB3 AI 概論 受講生サポートツール（第2回課題・官テーマ）
+</footer>
+
+<script>
+  const stepCounts = { 1: 6, 2: 5, 3: 4 };
+  const done = { 1: 0, 2: 0, 3: 0 };
+
+  function tick(stepId, checkId, round) {
+    const cb = document.getElementById(checkId);
+    const step = document.getElementById(stepId);
+    if (cb.checked) {
+      step.classList.add('done');
+      step.querySelector('.step-num').textContent = '✓';
+      done[round]++;
+    } else {
+      step.classList.remove('done');
+      const num = stepId.split('-')[1];
+      step.querySelector('.step-num').textContent = num;
+      done[round]--;
+    }
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const total = Object.values(stepCounts).reduce((a,b)=>a+b,0);
+    const totalDone = Object.values(done).reduce((a,b)=>a+b,0);
+    const pct = total > 0 ? Math.round(totalDone/total*100) : 0;
+
+    document.getElementById('totalDone').textContent = totalDone;
+    document.getElementById('totalSteps').textContent = total;
+    document.getElementById('totalPct').textContent = pct + '%';
+    document.getElementById('topBar').style.width = pct + '%';
+    document.getElementById('totalFill').style.width = pct + '%';
+
+    [1,2,3].forEach(r => {
+      const p = stepCounts[r] > 0 ? Math.round(done[r]/stepCounts[r]*100) : 0;
+      document.getElementById('r'+r+'pct').textContent = p + '%';
+    });
+  }
+
+  function switchTab(idx) {
+    document.querySelectorAll('.panel').forEach((p,i)=>{
+      p.classList.toggle('active', i===idx);
+    });
+    document.querySelectorAll('.tab').forEach((t,i)=>{
+      t.classList.toggle('active', i===idx);
+    });
+  }
+
+  updateProgress();
+</script>
+</body>
+</html>
